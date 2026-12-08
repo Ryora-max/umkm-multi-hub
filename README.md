@@ -53,6 +53,10 @@ Akun demo (password sama `demo1234`, ganti setelah login pertama):
 
 Upload file dilayani route privat: `/api/uploads/products/[filename]`, `/api/uploads/qris/[filename]`, `/api/uploads/payment-proof/[filename]`.
 
+## Panduan pengguna
+
+Panduan non-teknis untuk pemilik/pengelola toko tersedia di [`docs/manual-pemilik-toko.md`](docs/manual-pemilik-toko.md): pengaturan awal, produk & stok, pesanan/bukti bayar, ringkasan keuangan, pengeluaran, pengelola bersama, privasi HPP, dan troubleshooting.
+
 ## Verifikasi
 
 Jalankan berurutan saat rute/skema berubah (assistant harus membaca `node_modules/next/dist/docs/` sebelum menulis kode Next.js):
