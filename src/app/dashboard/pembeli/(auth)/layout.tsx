@@ -6,6 +6,7 @@ import { getBuyerSession } from "@/lib/auth"
 import { logoutBuyerAction } from "@/lib/auth.actions"
 import { Button } from "@/components/ui/button"
 import { PackageIcon, StoreIcon, SearchIcon } from "lucide-react"
+import { ThemeToggle } from "@/components/theme-toggle"
 
 async function PembeliHeader() {
   const buyer = await getBuyerSession()
@@ -35,6 +36,7 @@ async function PembeliHeader() {
             Keluar
           </Button>
         </form>
+        <ThemeToggle />
       </nav>
     </div>
   )

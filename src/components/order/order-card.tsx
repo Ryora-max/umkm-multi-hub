@@ -1,9 +1,10 @@
 "use client"
 
 import { useActionState, useEffect, useState } from "react"
-import { RefreshCwIcon } from "lucide-react"
+import { RefreshCwIcon, CopyIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
+import { CopyButton } from "@/components/copy-button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { saveOrderToken } from "@/components/cart/cart-client"
 import { uploadPaymentProofAction } from "@/lib/invoice.actions"
@@ -192,6 +193,7 @@ export default function OrderPage({
                       <p className="text-xs text-muted-foreground">
                         Bayarkan total {formatIDR(order.total)} (kode unik {order.paymentCode})
                       </p>
+                      <CopyButton value={order.store.bankAccountNumber} label="nomor rekening" />
                     </div>
                   ) : order.paymentMethod === "QRIS_STATIC" && order.store.qrisImageUrl ? (
                     <div className="flex flex-col gap-2">
@@ -261,6 +263,16 @@ export default function OrderPage({
               >
                 <RefreshCwIcon />
                 Konfirmasi ke WhatsApp
+              </Button>
+              <Button
+                variant="outline"
+                className="w-full"
+                onClick={() => {
+                  navigator.clipboard.writeText(window.location.href)
+                }}
+              >
+                <CopyIcon />
+                Salin Link Pesanan
               </Button>
             </CardContent>
           </Card>

@@ -10,6 +10,7 @@ import {
   PackageMinusIcon,
   PackagePlusIcon,
   Trash2Icon,
+  AlertTriangleIcon,
 } from "lucide-react"
 import type { StockMode } from "@prisma/client"
 import {
@@ -20,7 +21,7 @@ import {
   updateProductAction,
   type ProductResult,
 } from "@/lib/product.actions"
-import { getStockStatus, STOCK_MODE_OPTIONS, stockModeLabel } from "@/lib/product"
+import { getStockStatus, STOCK_MODE_OPTIONS, stockModeLabel, LOW_STOCK_THRESHOLD } from "@/lib/product"
 import { formatIDR } from "@/lib/format"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -455,6 +456,10 @@ export function ProductManager({ products, adjustments, stockEntries, hppVisible
     timeStyle: "short",
   })
 
+  const lowStockProducts = products.filter(
+    (p) => p.isActive && p.stock <= LOW_STOCK_THRESHOLD && p.stockMode !== "FULL_PO"
+  )
+
   const visible = products.filter((p) => {
     const q = query.trim().toLowerCase()
     const matchQ = !q || p.name.toLowerCase().includes(q) || (p.sku?.toLowerCase().includes(q) ?? false)
@@ -481,6 +486,33 @@ export function ProductManager({ products, adjustments, stockEntries, hppVisible
           Tambah Produk
         </Button>
       </div>
+
+      {lowStockProducts.length > 0 ? (
+        <div
+          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/40 bg-amber-50/70 px-4 py-3 text-sm dark:bg-amber-950/30"
+          role="alert"
+        >
+          <span className="flex items-center gap-2 font-medium text-amber-800 dark:text-amber-200">
+            <AlertTriangleIcon className="size-4 shrink-0" />
+            {lowStockProducts.length} produk stok menipis (≤{LOW_STOCK_THRESHOLD})
+          </span>
+          <ul className="flex flex-wrap gap-1.5" aria-label="Produk stok menipis">
+            {lowStockProducts.slice(0, 6).map((p) => (
+              <Badge key={p.id} variant="outline" className="border-amber-500/50 text-amber-700 dark:text-amber-300">
+                {p.name} · {p.stock}
+              </Badge>
+            ))}
+            {lowStockProducts.length > 6 ? (
+              <Badge variant="outline" className="border-amber-500/50 text-amber-700 dark:text-amber-300">
+                +{lowStockProducts.length - 6} lainnya
+              </Badge>
+            ) : null}
+          </ul>
+          <Button variant="outline" size="sm" onClick={() => setFilter("low")}>
+            Lihat yang Menipis
+          </Button>
+        </div>
+      ) : null}
 
       <div className="flex flex-wrap items-center gap-2">
         <Input

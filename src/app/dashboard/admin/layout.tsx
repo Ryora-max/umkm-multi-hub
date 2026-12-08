@@ -9,6 +9,7 @@ import { OrderBadge } from "@/components/orders/order-badge"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { PackageIcon, LayoutDashboardIcon, ReceiptTextIcon, SettingsIcon, StoreIcon } from "lucide-react"
+import { ThemeToggle } from "@/components/theme-toggle"
 
 async function DashboardHeader() {
   const session = await getSession()
@@ -57,6 +58,7 @@ async function DashboardHeader() {
             Keluar
           </Button>
         </form>
+        <ThemeToggle />
       </nav>
     </div>
   )

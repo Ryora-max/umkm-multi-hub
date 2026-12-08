@@ -109,21 +109,22 @@ function RevenueChart({ series }: { series: FinancialReport["series"] }) {
 }
 
 function downloadCsv(storeName: string, range: ReportRange, report: FinancialReport) {
-  const header = ["Tanggal/Periode", "Omzet"]
-  const rows = report.series.map((p) => [p.date, String(p.revenue)])
+  // Excel Indonesia memakai ";" sebagai pemisah kolom (koma=koma desimal) + BOM agar UTF-8 terbaca benar.
+  const header = ["Tanggal/Periode", "Omzet (Rp)"]
   const esc = (v: string) => `"${v.replace(/"/g, '""')}"`
+  const num = (v: number | null | undefined) => (v === null || v === undefined ? "" : String(v))
   const lines = [
     `${storeName} — Laporan (${range})`,
-    `Total Omzet,${report.revenue}`,
-    `Total Modal HPP,${report.cogs ?? ""}`,
-    `Kerugian Stok,${report.stockLoss ?? ""}`,
-    `Operasional,${report.opex}`,
-    `Laba Bersih,${report.netProfit ?? ""}`,
+    `Total Omzet;${num(report.revenue)}`,
+    `Total Modal HPP;${num(report.cogs)}`,
+    `Kerugian Stok;${num(report.stockLoss)}`,
+    `Operasional;${num(report.opex)}`,
+    `Laba Bersih;${num(report.netProfit)}`,
     "",
-    header.join(","),
-    ...rows.map((r) => r.map(esc).join(",")),
+    header.join(";"),
+    ...report.series.map((p) => [esc(p.date), num(p.revenue)].join(";")),
   ]
-  const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" })
+  const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" })
   const url = URL.createObjectURL(blob)
   const a = document.createElement("a")
   a.href = url

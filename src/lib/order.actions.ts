@@ -301,12 +301,21 @@ export async function voidInvoiceAction(_prev: OrderResult, formData: FormData):
         throw new Error("Hanya invoice lunas yang dapat di-void.")
       }
 
-      // Kembalikan stok untuk item yang telah terpotong saat konfirmasi lunas.
+      // Kembalikan stok untuk item yang telah terpotong saat konfirmasi lunas,
+      // lalu catat ke StockEntry sebagai audit trail restok.
       for (const item of current.items) {
         if (item.itemStatus === InvoiceItemStatus.READY) {
           await tx.product.update({
             where: { id: item.productId },
             data: { stock: { increment: item.quantity } },
+          })
+          await tx.stockEntry.create({
+            data: {
+              storeId: current.storeId,
+              productId: item.productId,
+              quantity: item.quantity,
+              note: `Stok kembali dari void invoice ${current.code}`,
+            },
           })
         }
       }
@@ -614,9 +623,11 @@ export async function exportOrdersCsvAction(
     ])
   )
 
+  // ponytail: separator ; + CRLF agar Excel Indonesia yang pakai , sebagai
+  // pemisah desimal tetap membaca kolom dengan benar. BOM ditambah klien.
   const esc = (v: string) => `"${v.replace(/"/g, '""')}"`
-  const lines = [header.map(esc).join(","), ...rows.map((r) => r.map(esc).join(","))]
-  return { csv: lines.join("\n") }
+  const lines = [header.map(esc).join(";"), ...rows.map((r) => r.map(esc).join(";"))]
+  return { csv: lines.join("\r\n") }
 }
 
 // Cetak struk pembelian (format teks siap cetak thermal/PDF).

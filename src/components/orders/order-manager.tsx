@@ -446,7 +446,7 @@ async function handleExportCsv() {
   fd.set("range", "month")
   const result = await exportOrdersCsvAction(undefined, fd)
   if (!result?.csv) return
-  const blob = new Blob([result.csv], { type: "text/csv;charset=utf-8" })
+  const blob = new Blob(["\uFEFF" + result.csv], { type: "text/csv;charset=utf-8" })
   const url = URL.createObjectURL(blob)
   const a = document.createElement("a")
   a.href = url

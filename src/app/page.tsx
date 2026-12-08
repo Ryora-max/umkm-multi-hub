@@ -21,6 +21,7 @@ import {
   ExternalLinkIcon,
 } from "lucide-react"
 import { CopyButton } from "@/components/copy-button"
+import { ThemeToggle } from "@/components/theme-toggle"
 
 type PortalAccent = {
   iconBg: string
@@ -159,6 +160,7 @@ export default function Home() {
               <ShieldCheckIcon className="size-4" />
               Masuk Penjual
             </Button>
+            <ThemeToggle />
           </div>
         </div>
         {/* Decorative blobs */}
