@@ -25,6 +25,8 @@ export async function updateStoreProfileAction(
   const rawSlug = String(formData.get("slug") ?? "")
   const slug = normalizeSlug(rawSlug)
   const sellerWhatsApp = String(formData.get("sellerWhatsApp") ?? "").trim()
+  const province = String(formData.get("province") ?? "").trim() || null
+  const city = String(formData.get("city") ?? "").trim() || null
 
   if (name.length < 2 || name.length > 80) return { error: "Nama toko harus 2-80 karakter." }
   if (!isValidSlug(slug)) {
@@ -33,6 +35,8 @@ export async function updateStoreProfileAction(
   if (!isValidWhatsApp(sellerWhatsApp)) {
     return { error: "Nomor WhatsApp tidak valid (8-15 digit)." }
   }
+  if (province && province.length > 80) return { error: "Provinsi maksimal 80 karakter." }
+  if (city && city.length > 80) return { error: "Kota/Kabupaten maksimal 80 karakter." }
 
   const conflict = await prisma.store.findFirst({
     where: { slug, NOT: { id: session.storeId } },
@@ -42,7 +46,7 @@ export async function updateStoreProfileAction(
 
   await prisma.store.update({
     where: { id: session.storeId },
-    data: { name, slug, sellerWhatsApp },
+    data: { name, slug, sellerWhatsApp, province, city },
   })
 
   revalidatePath("/dashboard/admin/pengaturan")

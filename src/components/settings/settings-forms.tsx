@@ -25,6 +25,8 @@ type StoreData = {
   name: string
   slug: string
   sellerWhatsApp: string
+  province: string | null
+  city: string | null
   bankName: string | null
   bankAccountNumber: string | null
   bankAccountName: string | null
@@ -112,6 +114,31 @@ export function StoreProfileForm({ store }: { store: StoreData }) {
               required
             />
           </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="province">Provinsi</Label>
+              <Input
+                id="province"
+                name="province"
+                defaultValue={store.province ?? ""}
+                placeholder="Contoh: Jawa Barat"
+                maxLength={80}
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="city">Kota / Kabupaten</Label>
+              <Input
+                id="city"
+                name="city"
+                defaultValue={store.city ?? ""}
+                placeholder="Contoh: Bandung"
+                maxLength={80}
+              />
+            </div>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Wilayah dipakai untuk filter direktori etalase di halaman <code className="font-mono">/etalase</code>.
+          </p>
           <StatusMessage result={state} />
           <div>
             <Button type="submit" disabled={pending}>

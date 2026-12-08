@@ -75,6 +75,8 @@ model Store {
   qrisImageUrl         String?
   hideHppFromManager   Boolean  @default(true)
   dailyRevenueTarget   Int?
+  province             String?
+  city                 String?
   createdAt            DateTime @default(now())
   updatedAt            DateTime @updatedAt
 
@@ -90,6 +92,7 @@ model Store {
 
   @@index([ownerId])
   @@index([managerId])
+  @@index([province, city])
 }
 
 model Product {

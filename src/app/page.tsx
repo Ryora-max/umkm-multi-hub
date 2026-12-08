@@ -56,8 +56,8 @@ const portals = [
     title: "Etalase Anonim",
     description:
       "Pembeli melihat produk, menambah ke keranjang, checkout, dan melacak pesanan lewat kode invoice — tanpa akun.",
-    href: "/toko/sinar-jaya",
-    cta: "Buka Etalase Demo",
+    href: "/etalase",
+    cta: "Jelajahi Direktori",
     extra: { label: "Cari Pesanan", href: "/cek-pesanan" },
     features: ["Keranjang persisten (localStorage)", "Checkout transfer/QRIS", "Pelacakan via kode invoice"],
   },
@@ -152,10 +152,14 @@ export default function Home() {
             untuk operasional toko harian. Siap pakai, tidak perlu konfigurasi rumit.
           </p>
           <div className="flex flex-wrap items-center gap-4">
-            <Button size="lg" render={<Link href="/toko/sinar-jaya" />} className="gap-2">
+            <Button size="lg" render={<Link href="/etalase" />} className="gap-2">
               <ShoppingBagIcon className="size-4" />
-              Buka Etalase Demo
+              Jelajahi Direktori Toko
               <ArrowRightIcon className="size-4" />
+            </Button>
+            <Button variant="outline" size="lg" render={<Link href="/toko/sinar-jaya" />} className="bg-white/10 border-white/20 text-white hover:bg-white/20 gap-2">
+              <PackageIcon className="size-4" />
+              Etalase Demo
             </Button>
             <Button variant="outline" size="lg" render={<Link href="/login" />} className="bg-white/10 border-white/20 text-white hover:bg-white/20 gap-2">
               <ShieldCheckIcon className="size-4" />

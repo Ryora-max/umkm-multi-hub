@@ -47,6 +47,8 @@ export async function getSessionStore(session: Session) {
       qrisImageUrl: true,
       hideHppFromManager: true,
       dailyRevenueTarget: true,
+      province: true,
+      city: true,
       manager: { select: { id: true, name: true, email: true } },
     },
   })
