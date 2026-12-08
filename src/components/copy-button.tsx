@@ -25,7 +25,7 @@ export function CopyButton({ value, label }: { value: string; label: string }) {
       onClick={handleCopy}
       aria-label={`Salin ${label}`}
     >
-      {copied ? <CheckIcon className="size-3.5 text-emerald-600" /> : <CopyIcon className="size-3.5" />}
+      {copied ? <CheckIcon className="size-3.5 text-emerald-600 dark:text-emerald-400" /> : <CopyIcon className="size-3.5" />}
     </Button>
   )
 }

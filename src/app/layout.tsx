@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "UMKM Multi-Toko",
-  description: "Aplikasi manajemen toko UMKM multi-toko: produk, stok, invoice, dan pengeluaran.",
+  title: "UMKM Multi Hub by Ryora",
+  description: "Platform multi-toko UMKM: etalase anonim, dashboard pembeli & admin, stok, invoice, keuangan.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

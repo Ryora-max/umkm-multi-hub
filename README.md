@@ -1,6 +1,6 @@
-# UMKM Multi-Toko
+# UMKM Multi Hub by Ryora
 
-Aplikasi web manajemen toko UMKM dengan **tiga pintu masuk** yang jelas:
+Platform web manajemen toko UMKM dengan **tiga pintu masuk** yang jelas:
 
 1. **Etalase anonim** (`/toko/[slug]`) — pembeli melihat produk, menambah ke keranjang, checkout, dan melacak pesanan lewat kode invoice tanpa akun.
 2. **Dashboard Pembeli** (`/dashboard/pembeli/*`) — pembeli yang punya akun melihat riwayat pesanan lintas toko dan mengunggah bukti pembayaran.

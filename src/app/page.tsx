@@ -31,19 +31,19 @@ type PortalAccent = {
 
 const ACCENTS: Record<string, PortalAccent> = {
   etalase: {
-    iconBg: "bg-emerald-500/10",
-    iconText: "text-emerald-600",
-    badge: "border-emerald-500/20 text-emerald-600",
+    iconBg: "bg-emerald-500/10 dark:bg-emerald-500/20",
+    iconText: "text-emerald-700 dark:text-emerald-300",
+    badge: "border-emerald-500/30 text-emerald-700 dark:text-emerald-300",
   },
   pembeli: {
-    iconBg: "bg-blue-500/10",
-    iconText: "text-blue-600",
-    badge: "border-blue-500/20 text-blue-600",
+    iconBg: "bg-blue-500/10 dark:bg-blue-500/20",
+    iconText: "text-blue-700 dark:text-blue-300",
+    badge: "border-blue-500/30 text-blue-700 dark:text-blue-300",
   },
   admin: {
-    iconBg: "bg-violet-500/10",
-    iconText: "text-violet-600",
-    badge: "border-violet-500/20 text-violet-600",
+    iconBg: "bg-violet-500/10 dark:bg-violet-500/20",
+    iconText: "text-violet-700 dark:text-violet-300",
+    badge: "border-violet-500/30 text-violet-700 dark:text-violet-300",
   },
 }
 
@@ -137,11 +137,12 @@ export default function Home() {
       {/* Hero */}
       <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-violet-600 via-violet-700 to-indigo-800 px-6 py-20 lg:px-12 lg:py-28 text-white">
         <div className="mx-auto max-w-4xl">
-          <div className="flex items-center gap-2 text-sm font-medium text-violet-100 mb-6">
+          <div className="flex flex-wrap items-center gap-2 text-sm font-medium text-violet-100 mb-6">
             <span className="relative flex h-6 w-6 items-center justify-center rounded-full bg-white/10">
               <ZapIcon className="size-3.5" />
             </span>
-            <span>UMKM Multi-Toko · Next.js 16 + Prisma + SQLite</span>
+            <span className="font-semibold text-white">UMKM Multi Hub</span>
+            <Badge className="border-white/25 bg-white/10 text-violet-100">by Ryora</Badge>
           </div>
           <h1 className="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl mb-6">
             Satu aplikasi, <span className="text-yellow-200">tiga pintu masuk</span> yang jelas.
@@ -332,7 +333,11 @@ export default function Home() {
       <footer className="border-t bg-muted/30 py-12">
         <div className="mx-auto max-w-7xl px-6 lg:px-12">
           <div className="flex flex-col lg:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
-            <p>UMKM Multi-Toko — Dibangun dengan Next.js 16, Prisma, SQLite, dan shadcn/ui (Base UI).</p>
+            <p className="flex items-center gap-2 text-sm text-muted-foreground">
+              <span className="font-medium">UMKM Multi Hub</span>
+              <Badge variant="outline" className="text-xs">by Ryora</Badge>
+              <span className="text-xs">— Dibangun dengan Next.js 16, Prisma, SQLite, dan shadcn/ui (Base UI).</span>
+            </p>
             <div className="flex items-center gap-4">
               <Link href="/toko/sinar-jaya" className="underline-offset-4 hover:underline">Etalase Demo</Link>
               <Link href="/login" className="underline-offset-4 hover:underline">Login Penjual</Link>

@@ -393,7 +393,7 @@ export function FinancialDashboard({
           title="Omzet Kotor"
           value={report.revenue}
           hint="Total invoice lunas & selesai"
-          icon={<TrendingUpIcon className="size-4 text-emerald-600" />}
+          icon={<TrendingUpIcon className="size-4 text-emerald-600 dark:text-emerald-400" />}
         />
         <MetricCard
           title="Total Modal (HPP)"
