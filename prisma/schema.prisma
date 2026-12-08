@@ -1,0 +1,217 @@
+// prisma/schema.prisma
+// Terisolasi per storeId: semua tabel transaksi/master mencantumkan storeId
+// agar tiap data terikat pada satu toko. Nilai enum dideklarasikan sebagai
+// enum Prisma; pada SQLite Prisma menyimpannya sebagai teks.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  OWNER
+  MANAGER
+  BUYER
+}
+
+enum StockMode {
+  READY_STRICT
+  AUTO_PO
+  FULL_PO
+}
+
+enum StockAdjustmentReason {
+  HILANG
+  RUSAK
+}
+
+enum PaymentMethod {
+  BANK_TRANSFER
+  QRIS_STATIC
+  OFFLINE_MANUAL
+}
+
+enum InvoiceStatus {
+  UNPAID
+  PAID
+  COMPLETED
+  EXPIRED
+  VOID
+}
+
+enum InvoiceItemStatus {
+  READY
+  PO
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String?
+  passwordHash String
+  role         UserRole @default(OWNER)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  ownedStores   Store[] @relation("StoreOwner")
+  managedStores Store[] @relation("StoreManager")
+  invoices      Invoice[] @relation("BuyerInvoices")
+}
+
+model Store {
+  id                   String   @id @default(cuid())
+  slug                 String   @unique
+  name                 String
+  ownerId              String
+  managerId            String?
+  sellerWhatsApp       String
+  bankName             String?
+  bankAccountNumber    String?
+  bankAccountName      String?
+  qrisImageUrl         String?
+  hideHppFromManager   Boolean  @default(true)
+  dailyRevenueTarget   Int?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  owner   User @relation("StoreOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  manager User? @relation("StoreManager", fields: [managerId], references: [id], onDelete: SetNull)
+
+  products           Product[]
+  stockAdjustments   StockAdjustment[]
+  stockEntries       StockEntry[]
+  invoices           Invoice[]
+  expenses           Expense[]
+  invoiceItems       InvoiceItem[]
+
+  @@index([ownerId])
+  @@index([managerId])
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  storeId     String
+  name        String
+  sku         String?
+  description String?
+  costPrice   Int      // HPP, dalam rupiah (integer)
+  sellPrice   Int
+  stock       Int      @default(0)
+  imageUrl    String?
+  stockMode   StockMode @default(READY_STRICT)
+  isActive    Boolean   @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  store   Store   @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  stockAdjustments StockAdjustment[]
+  stockEntries StockEntry[]
+  invoiceItems InvoiceItem[]
+
+  @@index([storeId])
+  @@unique([storeId, sku])
+}
+
+model StockAdjustment {
+  id         String   @id @default(cuid())
+  storeId    String
+  productId  String
+  reason     StockAdjustmentReason
+  quantity   Int
+  unitCost   Int      // snapshot HPP pada saat penyesuaian
+  totalLoss  Int      // quantity * unitCost
+  note       String?
+  createdAt  DateTime @default(now())
+
+  store   Store   @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([storeId, createdAt])
+  @@index([productId])
+}
+
+model Invoice {
+  id             String   @id @default(cuid())
+  storeId        String
+  code           String   @unique
+  trackingToken  String   @unique
+  buyerName      String
+  buyerWhatsApp  String
+  buyerAddress   String?
+  notes          String?
+  buyerUserId    String?
+  paymentMethod    PaymentMethod
+  paymentCode      String // 3 digit kode unik
+  subtotal         Int
+  total            Int
+  status           InvoiceStatus @default(UNPAID)
+  agreedNoRefundAt DateTime?
+  expiresAt      DateTime
+  paidAt         DateTime?
+  completedAt    DateTime?
+  paymentProofUrl  String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  store Store       @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  buyer User?       @relation("BuyerInvoices", fields: [buyerUserId], references: [id], onDelete: SetNull)
+  items InvoiceItem[]
+
+  @@index([storeId, status])
+  @@index([storeId, createdAt])
+}
+
+model InvoiceItem {
+  id          String @id @default(cuid())
+  storeId     String // denormalisasi untuk isolasi per storeId langsung
+  invoiceId   String
+  productId   String
+  productName String   // snapshot
+  quantity    Int
+  unitPrice   Int
+  unitCost    Int      // snapshot HPP
+  subtotal    Int
+  itemStatus  InvoiceItemStatus
+
+  store   Store   @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([storeId])
+  @@index([invoiceId])
+  @@index([productId])
+  @@unique([invoiceId, productId, itemStatus])
+}
+
+model Expense {
+  id        String   @id @default(cuid())
+  storeId   String
+  category  String
+  amount    Int      // nominal dalam rupiah
+  note      String?
+  date      DateTime @default(now())
+  createdAt DateTime @default(now())
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([storeId, date])
+}
+
+model StockEntry {
+  id        String   @id @default(cuid())
+  storeId   String
+  productId String
+  quantity  Int      // positif = stok masuk
+  note      String?
+  createdAt DateTime @default(now())
+
+  store   Store   @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([storeId, createdAt])
+  @@index([productId])
+}
