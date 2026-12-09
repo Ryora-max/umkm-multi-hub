@@ -23,7 +23,8 @@ Fokus saat ini: **1 user = 1 toko** (multi-store pernah dicoba lalu di-revert).
 Copy-Item .env.example .env   # DATABASE_URL="file:./dev.db", SESSION_SECRET >= 16 karakter
 npm install
 npx prisma db push
-npm run seed                  # data demo (idempotent): toko sinar-jaya, 5 produk, 1 invoice PAID
+npm run seed                  # data demo (idempotent): 12 toko lintas daerah, 12 owner,
+                              # 3 manager, 6 pembeli, 5–6 produk/toko, 5 status invoice
 npm run dev                   # http://localhost:3000  (atau npm run start setelah build)
 ```
 
@@ -31,8 +32,9 @@ Akun demo (password sama `demo1234`, ganti setelah login pertama):
 
 | Peran | Email | Pintu masuk |
 |---|---|---|
-| Penjual (Owner) | `owner@demo.local` | `/login` → `/dashboard/admin` |
-| Pembeli (Buyer) | `buyer@demo.local` | `/dashboard/pembeli/login` |
+| Penjual (Owner) | `owner@demo.local` (+ 12 owner `*@demo.local` per toko) | `/login` → `/dashboard/admin` |
+| Manager | `manager1-3@demo.local` | `/login` → `/dashboard/admin` |
+| Pembeli (Buyer) | `buyer@demo.local` (+ `siti/andi/rina/dewi/joko@demo.local`) | `/dashboard/pembeli/login` |
 
 ## Rute
 
@@ -40,6 +42,7 @@ Akun demo (password sama `demo1234`, ganti setelah login pertama):
 |---|---|
 | `/` | Landing 3 pintu + akun demo (copy-able) |
 | `/toko/[slug]` | Etalase anonim (pencarian server-side `?q=`) |
+| `/etalase` | Direktori toko aktif (filter Provinsi + Kota + pencarian) |
 | `/checkout?store=[slug]` | Checkout (keranjang di localStorage) |
 | `/order/[token]` | Detail pesanan + upload bukti bayar |
 | `/cek-pesanan` | Lacak pesanan anonim (kode invoice + 4 digit WA terakhir) |
