@@ -1,0 +1,15 @@
+services:
+  umkm:
+    build: .
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    volumes:
+      - umkm_data:/data
+      - umkm_uploads:/app/uploads
+    restart: unless-stopped
+
+volumes:
+  umkm_data:
+  umkm_uploads:
