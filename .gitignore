@@ -45,6 +45,9 @@ yarn-error.log*
 # unggahan privat (QRIS disajikan lewat route handler)
 /uploads/
 
+# arsip backup lokal
+/backups/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
