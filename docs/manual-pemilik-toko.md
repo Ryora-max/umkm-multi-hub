@@ -33,11 +33,21 @@ Pada kartu **Bagikan Etalase**, aplikasi menampilkan link toko Anda. Gunakan:
 
 Simpan link ini untuk ditempatkan di bio media sosial, katalog, atau pesan promosi.
 
+### Diretori Etalase (`/etalase`)
+
+Selain link toko sendiri (`/toko/[slug]`), aplikasi menyediakan halaman direktori toko aktif di `/etalase`. Pelanggan dapat:
+- Memfilter toko berdasarkan **Provinsi** dan **Kota**
+- Mencari nama toko
+- Melihat daftar toko yang sudah lengkapi **Nama**, **Provinsi**, **Kota**, dan **Slug**
+
+Pastikan **Profil Toko** di atas (termasuk Provinsi & Kota) sudah diisi agar toko Anda muncul di direktori ini.
+
 ### Profil Toko & Etalase
 
 Isi data berikut:
 
 - **Nama Toko**
+- **Provinsi** & **Kota** — wilayah toko. Dipakai untuk menampilkan toko di direktori `/etalase` agar pelanggan dapat mencari dan menyaring toko berdasarkan daerah.
 - **Slug URL Etalase** — bagian akhir alamat toko, misalnya `sinar-jaya` menghasilkan alamat `/toko/sinar-jaya`.
 - **Nomor WhatsApp Penjual**
 
