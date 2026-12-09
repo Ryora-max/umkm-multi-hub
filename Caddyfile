@@ -1,0 +1,21 @@
+# Caddyfile — auto HTTPS via Let's Encrypt
+# Jalankan lewat profile "proxy": docker compose --profile proxy up -d
+# Wajib isi DOMAIN dan CADDY_EMAIL di .env
+
+{
+	email {$CADDY_EMAIL}
+	admin off
+}
+
+{$DOMAIN} {
+	encode gzip zstd
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+	}
+
+	reverse_proxy umkm:3000
+}

@@ -1,8 +1,8 @@
 services:
   umkm:
     build: .
-    ports:
-      - "3000:3000"
+    expose:
+      - "3000"
     env_file:
       - .env
     volumes:
@@ -10,6 +10,22 @@ services:
       - umkm_uploads:/app/uploads
     restart: unless-stopped
 
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["proxy"]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - umkm
+    restart: unless-stopped
+
 volumes:
   umkm_data:
   umkm_uploads:
+  caddy_data:
+  caddy_config:
