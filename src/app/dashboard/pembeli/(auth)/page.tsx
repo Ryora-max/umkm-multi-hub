@@ -49,7 +49,7 @@ async function CashierOrdersContent() {
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
-          <Button render={<Link href="/" />}>Ke Beranda</Button>
+          <Button render={<Link href="/etalase" />}>Jelajahi Direktori Toko</Button>
           <Button variant="outline" render={<Link href="/cek-pesanan" />}>
             Lacak Pesanan Anonim
           </Button>

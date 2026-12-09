@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { AddToCartButton, OrderHistory, StoreCart, type CartProduct } from "@/components/cart/cart-client"
 import type { StockMode } from "@prisma/client"
-import { SearchIcon, PackageIcon, CreditCardIcon, StoreIcon } from "lucide-react"
+import { SearchIcon, PackageIcon, CreditCardIcon, StoreIcon, ArrowRightIcon } from "lucide-react"
 
 function waLink(number: string, storeName: string) {
   const digits = number.replace(/\D/g, "").replace(/^0/, "62")
@@ -134,6 +134,10 @@ async function StorefrontContent({ params, searchParams }: { params: Promise<{ s
             <div className="flex flex-wrap items-center gap-2">
               <StoreCart slug={slug} products={cartProducts} />
               <OrderHistory />
+              <Button variant="ghost" size="sm" render={<Link href="/etalase" />} className="bg-white/10 border-white/20 text-white hover:bg-white/20 gap-2">
+                Semua Toko
+                <ArrowRightIcon className="size-3.5" />
+              </Button>
               <Button variant="ghost" size="sm" render={<Link href="/cek-pesanan" />} className="bg-white/10 border-white/20 text-white hover:bg-white/20">
                 Cari Pesanan
               </Button>

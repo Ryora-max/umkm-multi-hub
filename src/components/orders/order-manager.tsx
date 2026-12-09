@@ -441,9 +441,11 @@ function OfflineSaleDialog({
   )
 }
 
-async function handleExportCsv() {
+async function handleExportCsv(filter: { status: string; search: string }) {
   const fd = new FormData()
   fd.set("range", "month")
+  if (filter.status) fd.set("status", filter.status)
+  if (filter.search) fd.set("search", filter.search)
   const result = await exportOrdersCsvAction(undefined, fd)
   if (!result?.csv) return
   const blob = new Blob(["\uFEFF" + result.csv], { type: "text/csv;charset=utf-8" })
@@ -524,7 +526,7 @@ export function OrderManager({ orders, storeName, saleProducts, filter }: Props)
               Terapkan
             </Button>
           </form>
-          <Button variant="outline" size="sm" onClick={handleExportCsv}>
+          <Button variant="outline" size="sm" onClick={() => handleExportCsv(filter)}>
             <DownloadIcon />
             Ekspor CSV
           </Button>

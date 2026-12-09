@@ -590,6 +590,8 @@ export async function exportOrdersCsvAction(
 ): Promise<{ error?: string; csv?: string } | undefined> {
   const { session } = await requireSessionStore()
   const range = String(formData.get("range") ?? "month")
+  const filterStatus = String(formData.get("status") ?? "")
+  const filterSearch = String(formData.get("search") ?? "")
 
   let start: Date
   const now = new Date()
@@ -597,8 +599,22 @@ export async function exportOrdersCsvAction(
   else if (range === "week") start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6)
   else start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 29)
 
+  const where: Prisma.InvoiceWhereInput = {
+    storeId: session.storeId,
+    ...(filterStatus ? { status: filterStatus as InvoiceStatus } : {}),
+    ...(filterSearch
+      ? {
+          OR: [
+            { code: { contains: filterSearch } },
+            { buyerWhatsApp: { contains: filterSearch } },
+          ],
+        }
+      : {}),
+    ...(start ? { createdAt: { gte: start } } : {}),
+  }
+
   const invoices = await prisma.invoice.findMany({
-    where: { storeId: session.storeId, createdAt: { gte: start } },
+    where,
     orderBy: { createdAt: "desc" },
     include: {
       items: { select: { productName: true, quantity: true, unitPrice: true, itemStatus: true } },
