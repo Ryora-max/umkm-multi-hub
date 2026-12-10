@@ -7,7 +7,7 @@ import { revalidatePath } from "next/cache"
 import { Prisma, StockAdjustmentReason, StockMode } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
 import { getSession } from "@/lib/auth"
-import { saveImageFile, deleteImageFile, PRODUCT_URL_PREFIX, PRODUCT_DIR } from "@/lib/upload"
+import { saveImageFile, deleteImageFile, PRODUCT_URL_PREFIX, PRODUCT_DIR, PRODUCT_MAX_DIMENSION } from "@/lib/upload"
 
 export type ProductResult = { error?: string; success?: string; productId?: string } | undefined
 
@@ -83,7 +83,11 @@ export async function createProductAction(_prev: ProductResult, formData: FormDa
   let resolvedImageUrl: string | undefined
   if (imageFile instanceof File && imageFile.size > 0) {
     try {
-      resolvedImageUrl = await saveImageFile(imageFile, { dir: PRODUCT_DIR, urlPrefix: PRODUCT_URL_PREFIX })
+      resolvedImageUrl = await saveImageFile(imageFile, {
+        dir: PRODUCT_DIR,
+        urlPrefix: PRODUCT_URL_PREFIX,
+        maxDimension: PRODUCT_MAX_DIMENSION,
+      })
     } catch (err) {
       return { error: err instanceof Error ? err.message : "Gagal mengunggah foto produk." }
     }
@@ -166,7 +170,11 @@ export async function updateProductAction(_prev: ProductResult, formData: FormDa
 
   if (imageFile instanceof File && imageFile.size > 0) {
     try {
-      data.imageUrl = await saveImageFile(imageFile, { dir: PRODUCT_DIR, urlPrefix: PRODUCT_URL_PREFIX })
+      data.imageUrl = await saveImageFile(imageFile, {
+        dir: PRODUCT_DIR,
+        urlPrefix: PRODUCT_URL_PREFIX,
+        maxDimension: PRODUCT_MAX_DIMENSION,
+      })
     } catch (err) {
       return { error: err instanceof Error ? err.message : "Gagal mengunggah foto produk." }
     }

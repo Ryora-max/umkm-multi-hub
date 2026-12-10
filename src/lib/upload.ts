@@ -2,9 +2,11 @@
 // Validasi & penyimpanan upload gambar generik (QRIS, produk, bukti bayar).
 // Hanya JPG/PNG/WebP asli (magic bytes), maks 2MB. Disimpan di luar /public
 // dan disajikan lewat route handler dengan header aman.
+// Produk: auto-resize ke max 800px (sharp).
 import crypto from "node:crypto"
 import fs from "node:fs/promises"
 import path from "node:path"
+import sharp from "sharp"
 
 export const MAX_UPLOAD_BYTES = 2 * 1024 * 1024
 
@@ -12,7 +14,11 @@ export interface SaveImageOptions {
   dir: string
   urlPrefix: string
   maxBytes?: number
+  /** Bila diisi, gambar di-resize (fit inside) sebelum disimpan. */
+  maxDimension?: number
 }
+
+export const PRODUCT_MAX_DIMENSION = 800
 
 const EXT_KIND: Record<string, string> = {
   ".jpg": "jpg",
@@ -69,7 +75,22 @@ export async function saveImageFile(file: File, opts: SaveImageOptions): Promise
   const filename = `${crypto.randomUUID()}.${kind}`
   const dir = path.join(/*turbopackIgnore: true*/ process.cwd(), opts.dir)
   await fs.mkdir(dir, { recursive: true })
-  await fs.writeFile(path.join(dir, filename), buffer, { flag: "wx" })
+
+  // Resize produk agar simpan terlebih ringkas; QRIS & bukti bayar tetap asli.
+  let output = buffer
+  if (opts.maxDimension && kind !== "webp") {
+    output = await sharp(buffer)
+      .resize(opts.maxDimension, opts.maxDimension, { fit: "inside", withoutEnlargement: true })
+      .toFormat(kind as "jpeg" | "png" | "webp")
+      .toBuffer()
+  } else if (opts.maxDimension && kind === "webp") {
+    output = await sharp(buffer)
+      .resize(opts.maxDimension, opts.maxDimension, { fit: "inside", withoutEnlargement: true })
+      .webp()
+      .toBuffer()
+  }
+
+  await fs.writeFile(path.join(dir, filename), output, { flag: "wx" })
   return `${opts.urlPrefix}${filename}`
 }
 
