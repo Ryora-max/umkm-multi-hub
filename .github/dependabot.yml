@@ -1,0 +1,68 @@
+# Dependabot configuration
+# Auto-create PR for dependency updates (weekly, grouped by type)
+# Review & merge otomatis bila CI lolos.
+
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "03:00"
+      timezone: "Asia/Jakarta"
+    groups:
+      production:
+        patterns:
+          - "@base-ui/*"
+          - "@prisma/*"
+          - "class-variance-authority"
+          - "cn"
+          - "lucide-react"
+          - "next"
+          - "react"
+          - "react-dom"
+          - "shadcn"
+          - "tw-animate-css"
+        update-types:
+          - "minor"
+          - "patch"
+      dev:
+        patterns:
+          - "@tailwindcss/*"
+          - "@types/*"
+          - "eslint"
+          - "eslint-config-next"
+          - "prisma"
+          - "tailwindcss"
+          - "typescript"
+        update-types:
+          - "minor"
+          - "patch"
+    commit-message:
+      prefix: "chore(deps)"
+      include: "scope"
+    labels:
+      - "dependencies"
+      - "automerge"
+    open-pull-requests-limit: 10
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "03:30"
+      timezone: "Asia/Jakarta"
+    groups:
+      actions:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+    commit-message:
+      prefix: "ci(deps)"
+    labels:
+      - "github-actions"
+    open-pull-requests-limit: 5
