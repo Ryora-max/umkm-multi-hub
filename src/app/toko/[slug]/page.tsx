@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
+import { Metadata } from "next"
 import { prisma } from "@/lib/prisma"
 import { expireInvoicesForStore } from "@/lib/invoice.actions"
 import { getStockStatus } from "@/lib/product"
@@ -10,6 +11,46 @@ import { Button } from "@/components/ui/button"
 import { AddToCartButton, OrderHistory, StoreCart, type CartProduct } from "@/components/cart/cart-client"
 import type { StockMode } from "@prisma/client"
 import { SearchIcon, PackageIcon, CreditCardIcon, StoreIcon, ArrowRightIcon } from "lucide-react"
+
+async function getStoreMetadata(slug: string): Promise<Metadata> {
+  const store = await prisma.store.findUnique({
+    where: { slug },
+    select: {
+      name: true,
+      sellerWhatsApp: true,
+      products: {
+        where: { isActive: true },
+        select: { imageUrl: true },
+        take: 1,
+        orderBy: { createdAt: "desc" },
+      },
+    },
+  })
+  if (!store) return { title: "Toko tidak ditemukan" }
+
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000"
+  const storeUrl = `${baseUrl}/toko/${slug}`
+  const ogImage = store.products[0]?.imageUrl ? `${baseUrl}${store.products[0].imageUrl}` : undefined
+
+  return {
+    title: `${store.name} | UMKM Multi Hub by Ryora`,
+    description: `Etalase ${store.name} — belanja langsung, bayar transfer/QRIS, tanpa COD. Hubungi via WhatsApp ${store.sellerWhatsApp}.`,
+    openGraph: {
+      type: "website",
+      url: storeUrl,
+      title: `${store.name} | UMKM Multi Hub`,
+      description: `Etalase ${store.name} — belanja langsung, bayar transfer/QRIS, tanpa COD.`,
+      siteName: "UMKM Multi Hub by Ryora",
+      images: ogImage ? [{ url: ogImage, width: 800, height: 600, alt: store.name }] : [],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${store.name} | UMKM Multi Hub`,
+      description: `Etalase ${store.name} — belanja langsung, bayar transfer/QRIS, tanpa COD.`,
+      images: ogImage ? [ogImage] : [],
+    },
+  }
+}
 
 function waLink(number: string, storeName: string) {
   const digits = number.replace(/\D/g, "").replace(/^0/, "62")
@@ -257,6 +298,11 @@ async function StorefrontContent({ params, searchParams }: { params: Promise<{ s
       </section>
     </div>
   )
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params
+  return getStoreMetadata(slug)
 }
 
 export default function StorefrontPage({
