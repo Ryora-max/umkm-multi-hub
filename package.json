@@ -10,7 +10,8 @@
     "selfcheck": "node scripts/selfcheck.mjs",
     "seed": "node scripts/seed.mjs",
     "smoke": "node scripts/smoke-test.mjs",
-    "backup": "node scripts/backup.mjs"
+    "backup": "node scripts/backup.mjs",
+    "test:logic": "node scripts/invoice-stock.test.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

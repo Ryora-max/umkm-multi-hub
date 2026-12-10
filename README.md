@@ -72,7 +72,7 @@ npm run lint
 npm run build
 ```
 
-Perintah lain: `npm run seed` (data demo idempotent), `npm run selfcheck` (cek fungsi lib), `npm run smoke` (smoke test route terhadap server yang berjalan; set `$env:PORT` bila bukan 3002), `npx prisma studio` (inspeksi SQLite di `prisma/dev.db`).
+Perintah lain: `npm run seed` (data demo idempotent), `npm run selfcheck` (cek fungsi lib), `npm run smoke` (smoke test route terhadap server yang berjalan; set `$env:PORT` bila bukan 3002), `npm run test:logic` (unit test invoice state machine + stok, tanpa DB), `npm run backup` (arsip SQLite + uploads), `npx prisma studio` (inspeksi SQLite di `prisma/dev.db`).
 
 ## Catatan desain
 

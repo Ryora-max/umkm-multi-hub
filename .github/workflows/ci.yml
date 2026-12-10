@@ -36,6 +36,12 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Logic tests (invoice + stock)
+        run: npm run test:logic
+
+      - name: Self-check
+        run: npm run selfcheck
+
       - name: Build
         run: npm run build
 
