@@ -8,6 +8,7 @@ import { Prisma, InvoiceStatus, InvoiceItemStatus, PaymentMethod } from "@prisma
 import { prisma } from "@/lib/prisma"
 import { savePaymentProofFile, deletePaymentProofFile } from "@/lib/upload"
 import { getBuyerSession } from "@/lib/auth"
+import { getClientIp, rateLimit } from "@/lib/rate-limit"
 import crypto from "node:crypto"
 
 export type InvoiceResult = { error?: string; token?: string; code?: string } | undefined
@@ -39,6 +40,10 @@ export async function expireInvoicesForStore(storeId: string): Promise<void> {
 }
 
 export async function createInvoiceAction(_prev: InvoiceResult, formData: FormData): Promise<InvoiceResult> {
+  const ip = await getClientIp()
+  const rl = rateLimit(`checkout:${ip}`, 15, 300_000)
+  if (!rl.ok) return { error: `Terlalu banyak checkout. Coba lagi ${rl.retryAfter} detik.` }
+
   const storeSlug = String(formData.get("storeSlug") ?? "")
   const buyerName = String(formData.get("buyerName") ?? "").trim()
   const buyerSession = await getBuyerSession()

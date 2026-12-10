@@ -4,6 +4,7 @@ import assert from "node:assert/strict"
 import { decodeSession, encodeSession, hashPassword, verifyPassword } from "../src/lib/auth.ts"
 import { getStockStatus } from "../src/lib/product.ts"
 import { detectImageKind } from "../src/lib/upload.ts"
+import { rateLimit } from "../src/lib/rate-limit.ts"
 
 const hash = hashPassword("rahasia123")
 assert.ok(hash.startsWith("pbkdf2$"))
@@ -43,5 +44,15 @@ assert.equal(getStockStatus(3, "READY_STRICT").tone, "low")
 assert.equal(getStockStatus(0, "READY_STRICT").tone, "out")
 assert.equal(getStockStatus(0, "AUTO_PO").tone, "po")
 assert.equal(getStockStatus(10, "FULL_PO").tone, "po")
+
+// rate-limit: 5 limit, 60s window
+for (let i = 0; i < 5; i++) {
+  assert.equal(rateLimit("rl:test", 5, 60_000).ok, true)
+}
+assert.equal(rateLimit("rl:test", 5, 60_000).ok, false)
+assert.ok(rateLimit("rl:test", 5, 60_000).retryAfter > 0)
+// window expired simulation: directly manipulate map not possible; test new key
+assert.equal(rateLimit("rl:test2", 1, 1).ok, true)
+// (note: window expiry not testable without time mock; logic covered above)
 
 console.log("selfcheck ok")

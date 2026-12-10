@@ -6,6 +6,7 @@ import { redirect } from "next/navigation"
 import { createAdminSession, createBuyerSession, destroySession, hashPassword, verifyPassword } from "./auth"
 import { prisma } from "./prisma"
 import { isValidSlug, isValidWhatsApp, normalizeSlug } from "./store"
+import { getClientIp, rateLimit } from "./rate-limit"
 
 export type AuthState = { error?: string } | undefined
 
@@ -23,6 +24,10 @@ async function uniqueSlug(base: string): Promise<string> {
 }
 
 export async function registerAction(_prev: AuthState, formData: FormData): Promise<AuthState> {
+  const ip = await getClientIp()
+  const rl = rateLimit(`register:${ip}`, 5, 300_000)
+  if (!rl.ok) return { error: `Terlalu banyak pendaftaran. Coba lagi ${rl.retryAfter} detik.` }
+
   const name = String(formData.get("name") ?? "").trim()
   const email = String(formData.get("email") ?? "").trim().toLowerCase()
   const password = String(formData.get("password") ?? "")
@@ -58,6 +63,10 @@ export async function registerAction(_prev: AuthState, formData: FormData): Prom
 }
 
 export async function loginAction(_prev: AuthState, formData: FormData): Promise<AuthState> {
+  const ip = await getClientIp()
+  const rl = rateLimit(`login:${ip}`, 10, 60_000)
+  if (!rl.ok) return { error: `Terlalu banyak percobaan login. Coba lagi ${rl.retryAfter} detik.` }
+
   const email = String(formData.get("email") ?? "").trim().toLowerCase()
   const password = String(formData.get("password") ?? "")
   if (!email || !password) return { error: "Email dan password wajib diisi." }
@@ -85,6 +94,10 @@ export async function loginAction(_prev: AuthState, formData: FormData): Promise
 }
 
 export async function registerBuyerAction(_prev: AuthState, formData: FormData): Promise<AuthState> {
+  const ip = await getClientIp()
+  const rl = rateLimit(`register:${ip}`, 5, 300_000)
+  if (!rl.ok) return { error: `Terlalu banyak pendaftaran. Coba lagi ${rl.retryAfter} detik.` }
+
   const name = String(formData.get("name") ?? "").trim()
   const email = String(formData.get("email") ?? "").trim().toLowerCase()
   const password = String(formData.get("password") ?? "")
@@ -106,6 +119,10 @@ export async function registerBuyerAction(_prev: AuthState, formData: FormData):
 }
 
 export async function loginBuyerAction(_prev: AuthState, formData: FormData): Promise<AuthState> {
+  const ip = await getClientIp()
+  const rl = rateLimit(`login:${ip}`, 10, 60_000)
+  if (!rl.ok) return { error: `Terlalu banyak percobaan login. Coba lagi ${rl.retryAfter} detik.` }
+
   const email = String(formData.get("email") ?? "").trim().toLowerCase()
   const password = String(formData.get("password") ?? "")
   if (!email || !password) return { error: "Email dan password wajib diisi." }
