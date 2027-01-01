@@ -3,7 +3,7 @@
 import assert from "node:assert/strict"
 import { decodeSession, encodeSession, hashPassword, verifyPassword } from "../src/lib/auth.ts"
 import { getStockStatus } from "../src/lib/product.ts"
-import { detectImageKind } from "../src/lib/upload.ts"
+import { detectImageKind } from "../src/lib/image-kind.ts"
 import { rateLimit } from "../src/lib/rate-limit.ts"
 
 const hash = hashPassword("rahasia123")
