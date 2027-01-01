@@ -71,7 +71,7 @@ cp .env.example .env
 docker compose --profile proxy up -d --build
 ```
 
-Compose selalu memakai `DATABASE_URL="file:/data/dev.db"` di dalam container meskipun `.env` lokal memakai `file:./dev.db`. Saat container start, `docker-entrypoint.sh` menjalankan `npx prisma db push --skip-generate` sebelum `next start`, jadi schema SQLite dibuat/diselaraskan otomatis di volume `/data`. Upload produk/QRIS/bukti bayar persisten di volume `/app/uploads`. Tanpa domain/proxy, aplikasi tetap bisa dijalankan dengan `docker compose up -d --build` lalu dipublikasikan lewat reverse proxy lain ke port container `3000`.
+Compose selalu memakai `DATABASE_URL="file:/data/dev.db"` di dalam container meskipun `.env` lokal memakai `file:./dev.db`. Saat container start, `docker-entrypoint.sh` menjalankan `npx prisma db push --skip-generate` sebelum `next start`, jadi schema SQLite dibuat/diselaraskan otomatis di volume `/data`. Upload produk/QRIS/bukti bayar persisten di volume `/app/uploads`. Tanpa domain/proxy, aplikasi tetap bisa dijalankan dengan `docker compose up -d --build`; service mem-publish port host `APP_PORT` (default `3000`) ke port container `3000`, sehingga bisa diakses langsung atau dipasang di belakang reverse proxy lain.
 
 CI menjalankan build Docker dan smoke test halaman utama plus `/api/health`. Untuk deploy otomatis, isi secrets `SSH_HOST`, `SSH_USER`, `SSH_KEY` dan variable `DEPLOY_DIR` di GitHub repository.
 
