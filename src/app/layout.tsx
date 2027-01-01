@@ -12,9 +12,30 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(baseUrl),
+  applicationName: "UMKM Multi Hub",
   title: "UMKM Multi Hub by Ryora",
   description: "Platform multi-toko UMKM: etalase anonim, dashboard pembeli & admin, stok, invoice, keuangan.",
+  keywords: ["UMKM", "etalase online", "manajemen toko", "invoice", "stok", "QRIS"],
+  authors: [{ name: "Ryora" }],
+  creator: "Ryora",
+  publisher: "Ryora",
+  robots: { index: true, follow: true },
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    siteName: "UMKM Multi Hub by Ryora",
+    title: "UMKM Multi Hub by Ryora",
+    description: "Etalase anonim, dashboard pembeli, dan dashboard admin untuk operasional UMKM.",
+  },
+  twitter: {
+    card: "summary",
+    title: "UMKM Multi Hub by Ryora",
+    description: "Etalase anonim, dashboard pembeli, dan dashboard admin untuk operasional UMKM.",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

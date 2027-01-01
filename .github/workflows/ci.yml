@@ -70,8 +70,14 @@ jobs:
             -e DATABASE_URL="file:/data/dev.db" \
             -e SESSION_SECRET="test-secret-min-16-chars" \
             umkm-app:test
-          sleep 10
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:3000/api/health | grep -q '"db":"connected"'; then
+              break
+            fi
+            sleep 2
+          done
           curl -fsS http://localhost:3000/ | grep -q "UMKM Multi Hub by Ryora"
+          curl -fsS http://localhost:3000/api/health | grep -q '"db":"connected"'
           docker stop test
 
   deploy:

@@ -18,6 +18,7 @@ const routes = [
   { path: "/cek-pesanan", expect: "Cari Pesanan" },
   { path: "/dashboard/pembeli/login", expect: "Masuk Pembeli" },
   { path: "/dashboard/pembeli/daftar", expect: "Daftar Pembeli" },
+  { path: "/api/health", expect: '"db":"connected"' },
 ]
 
 async function testRoute({ path, expect }) {

@@ -3,12 +3,7 @@
 // Meniru pola selfcheck: node:assert, tanpa framework test baru.
 
 import assert from "node:assert/strict"
-import { getStockStatus, LOW_STOCK_THRESHOLD } from "../src/lib/product.ts"
-import {
-  InvoiceStatus,
-  InvoiceItemStatus,
-  StockMode,
-} from "@prisma/client"
+import { getStockStatus } from "../src/lib/product.ts"
 
 // ── Stock Status ──────────────────────────────────────────────
 console.log("Testing getStockStatus...")
@@ -84,7 +79,7 @@ assert.deepEqual(simulateDeductAutoPO(2, 5), { stock: 2, itemStatus: "PO", po: t
 console.log("  deduct AUTO_PO: OK")
 
 // FULL_PO: always PO, no stock change
-function simulateDeductFullPO(stock, qty) {
+function simulateDeductFullPO(stock) {
   return { stock, itemStatus: "PO", po: true }
 }
 assert.deepEqual(simulateDeductFullPO(10, 3), { stock: 10, itemStatus: "PO", po: true })

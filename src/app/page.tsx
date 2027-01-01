@@ -1,4 +1,5 @@
 import Link from "next/link"
+import type { Metadata } from "next"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -131,9 +132,42 @@ const demoAccounts = [
   },
 ]
 
+const baseUrl = (process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000").replace(/\/$/, "")
+
+export const metadata: Metadata = {
+  title: "UMKM Multi Hub by Ryora — Etalase & Manajemen Toko UMKM",
+  description: "Platform UMKM dengan etalase anonim, checkout transfer/QRIS, dashboard pembeli, dan dashboard admin untuk produk, stok, pesanan, serta laporan keuangan.",
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: "UMKM Multi Hub by Ryora",
+    title: "UMKM Multi Hub by Ryora — Etalase & Manajemen Toko UMKM",
+    description: "Satu aplikasi untuk etalase anonim, dashboard pembeli, dan operasional admin UMKM.",
+  },
+  twitter: {
+    card: "summary",
+    title: "UMKM Multi Hub by Ryora — Etalase & Manajemen Toko UMKM",
+    description: "Satu aplikasi untuk etalase anonim, dashboard pembeli, dan operasional admin UMKM.",
+  },
+}
+
+const websiteJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "UMKM Multi Hub by Ryora",
+  url: baseUrl,
+  inLanguage: "id-ID",
+  description: "Platform multi-toko UMKM dengan etalase anonim, dashboard pembeli, dan dashboard admin.",
+}
+
 export default function Home() {
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+      />
       {/* Hero */}
       <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-violet-600 via-violet-700 to-indigo-800 px-6 py-20 lg:px-12 lg:py-28 text-white">
         <div className="mx-auto max-w-4xl">

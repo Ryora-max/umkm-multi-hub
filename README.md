@@ -60,6 +60,21 @@ Upload file dilayani route privat: `/api/uploads/products/[filename]`, `/api/upl
 
 Panduan non-teknis untuk pemilik/pengelola toko tersedia di [`docs/manual-pemilik-toko.md`](docs/manual-pemilik-toko.md): pengaturan awal, produk & stok, pesanan/bukti bayar, ringkasan keuangan, pengeluaran, pengelola bersama, privasi HPP, dan troubleshooting.
 
+## Deploy dengan Docker
+
+Di VPS yang sudah memiliki Docker + Docker Compose:
+
+```bash
+cp .env.example .env
+# isi SESSION_SECRET acak >=16 karakter, DOMAIN, CADDY_EMAIL,
+# dan NEXT_PUBLIC_BASE_URL="https://domain-final.example"
+docker compose --profile proxy up -d --build
+```
+
+Compose selalu memakai `DATABASE_URL="file:/data/dev.db"` di dalam container meskipun `.env` lokal memakai `file:./dev.db`. Saat container start, `docker-entrypoint.sh` menjalankan `npx prisma db push --skip-generate` sebelum `next start`, jadi schema SQLite dibuat/diselaraskan otomatis di volume `/data`. Upload produk/QRIS/bukti bayar persisten di volume `/app/uploads`. Tanpa domain/proxy, aplikasi tetap bisa dijalankan dengan `docker compose up -d --build` lalu dipublikasikan lewat reverse proxy lain ke port container `3000`.
+
+CI menjalankan build Docker dan smoke test halaman utama plus `/api/health`. Untuk deploy otomatis, isi secrets `SSH_HOST`, `SSH_USER`, `SSH_KEY` dan variable `DEPLOY_DIR` di GitHub repository.
+
 ## Verifikasi
 
 Jalankan berurutan saat rute/skema berubah (assistant harus membaca `node_modules/next/dist/docs/` sebelum menulis kode Next.js):
