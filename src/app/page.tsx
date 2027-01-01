@@ -377,10 +377,10 @@ export default function Home() {
               <span className="text-xs">— Dibangun dengan Next.js 16, Prisma, SQLite, dan shadcn/ui (Base UI).</span>
             </p>
             <div className="flex items-center gap-4">
-              <Link href="/toko/sinar-jaya" className="underline-offset-4 hover:underline">Etalase Demo</Link>
-              <Link href="/login" className="underline-offset-4 hover:underline">Login Penjual</Link>
-              <Link href="/dashboard/pembeli/login" className="underline-offset-4 hover:underline">Login Pembeli</Link>
-              <Link href="/cek-pesanan" className="underline-offset-4 hover:underline">Cari Pesanan</Link>
+              <Link href="/toko/sinar-jaya" className="inline-flex min-h-6 items-center underline-offset-4 hover:underline">Etalase Demo</Link>
+              <Link href="/login" className="inline-flex min-h-6 items-center underline-offset-4 hover:underline">Login Penjual</Link>
+              <Link href="/dashboard/pembeli/login" className="inline-flex min-h-6 items-center underline-offset-4 hover:underline">Login Pembeli</Link>
+              <Link href="/cek-pesanan" className="inline-flex min-h-6 items-center underline-offset-4 hover:underline">Cari Pesanan</Link>
             </div>
           </div>
         </div>
