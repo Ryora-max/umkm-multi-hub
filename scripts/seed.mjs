@@ -125,6 +125,14 @@ async function upsertExpense(storeId, expense) {
 let productsBySku = {}
 
 async function main() {
+  // Pada deployment demo, seed bisa dipanggil lagi setiap container wake/restart.
+  // Jika seluruh baseline toko sudah ada, skip cepat agar cold start tidak menunggu puluhan query.
+  const existingStoreCount = await prisma.store.count()
+  if (existingStoreCount >= 12) {
+    console.log(`Seed demo sudah lengkap (${existingStoreCount} toko); skip.`)
+    return
+  }
+
   // --- USERS ---
   // Existing demo accounts (keep for backward compat)
   const demoOwnerId = await upsertUser("owner@demo.local", "Pemilik Demo", "OWNER")

@@ -218,3 +218,10 @@ model StockEntry {
   @@index([storeId, createdAt])
   @@index([productId])
 }
+
+model UploadFile {
+  filename  String   @id
+  mimeType  String
+  data      Bytes
+  createdAt DateTime @default(now())
+}

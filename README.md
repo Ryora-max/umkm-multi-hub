@@ -14,7 +14,7 @@ Fokus saat ini: **1 user = 1 toko** (multi-store pernah dicoba lalu di-revert).
 
 - **Next.js 16.5** (App Router, `src/`) + React 19, `cacheComponents: true`, `partialPrefetching: true`, Turbopack CSS
 - **shadcn/ui** style `base-nova` di atas `@base-ui/react` (pakai prop `render`, bukan `asChild`)
-- **Prisma v6** (`@prisma/client@^6.19.3`) + SQLite (`DATABASE_URL="file:./dev.db"`)
+- **Prisma v6** (`@prisma/client@^6.19.3`) + SQLite untuk lokal (`DATABASE_URL="file:./dev.db"`) atau PostgreSQL untuk deployment gratis seperti Neon/Render
 - **Tailwind CSS 4**, font Geist
 
 ## Menjalankan
@@ -54,7 +54,7 @@ Akun demo (password sama `demo1234`, ganti setelah login pertama):
 | `/dashboard/pembeli` | Riwayat pesanan lintas toko (route group `(auth)`) |
 | `/dashboard/pembeli/login`, `/dashboard/pembeli/daftar` | Auth pembeli |
 
-Upload file dilayani route privat: `/api/uploads/products/[filename]`, `/api/uploads/qris/[filename]`, `/api/uploads/payment-proof/[filename]`.
+Upload file disimpan sebagai binary di database (`UploadFile`) dan dilayani route privat: `/api/uploads/products/[filename]`, `/api/uploads/qris/[filename]`, `/api/uploads/payment-proof/[filename]`. Karena itu deployment gratis tidak membutuhkan persistent disk terpisah.
 
 ## Panduan pengguna
 
@@ -71,7 +71,16 @@ cp .env.example .env
 docker compose --profile proxy up -d --build
 ```
 
-Compose selalu memakai `DATABASE_URL="file:/data/dev.db"` di dalam container meskipun `.env` lokal memakai `file:./dev.db`. Saat container start, `docker-entrypoint.sh` menjalankan `npx prisma db push --skip-generate` sebelum `next start`, jadi schema SQLite dibuat/diselaraskan otomatis di volume `/data`. Upload produk/QRIS/bukti bayar persisten di volume `/app/uploads`. Tanpa domain/proxy, aplikasi tetap bisa dijalankan dengan `docker compose up -d --build`; service mem-publish port host `APP_PORT` (default `3000`) ke port container `3000`, sehingga bisa diakses langsung atau dipasang di belakang reverse proxy lain.
+Compose selalu memakai `DATABASE_URL="file:/data/dev.db"` di dalam container meskipun `.env` lokal memakai `file:./dev.db`, dan build Compose memakai `DATABASE_PROVIDER=sqlite`. Saat container start, `docker-entrypoint.sh` menjalankan `npx prisma db push --skip-generate` sebelum `next start`, jadi schema SQLite dibuat/diselaraskan otomatis di volume `/data`. Tanpa domain/proxy, aplikasi tetap bisa dijalankan dengan `docker compose up -d --build`; service mem-publish port host `APP_PORT` (default `3000`) ke port container `3000`, sehingga bisa diakses langsung atau dipasang di belakang reverse proxy lain.
+
+Untuk deployment gratis berbasis PostgreSQL (misalnya Render + Neon), Dockerfile default memakai `DATABASE_PROVIDER=postgresql` dan `prisma/schema.postgres.prisma`. Upload produk/QRIS/bukti bayar disimpan di database, jadi tidak perlu persistent disk berbayar. Environment produksi yang diperlukan:
+
+```bash
+DATABASE_URL="postgresql://..."
+SESSION_SECRET="rahasia-acak-minimal-16-karakter"
+NEXT_PUBLIC_BASE_URL="https://nama-app.onrender.com"
+SEED_DEMO="true"   # opsional untuk demo; entrypoint menjalankan npm run seed idempotent
+```
 
 CI menjalankan build Docker dan smoke test halaman utama plus `/api/health`. Untuk deploy otomatis, isi secrets `SSH_HOST`, `SSH_USER`, `SSH_KEY` dan variable `DEPLOY_DIR` di GitHub repository.
 

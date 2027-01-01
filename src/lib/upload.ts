@@ -4,9 +4,10 @@
 // dan disajikan lewat route handler dengan header aman.
 // Produk: auto-resize ke max 800px (sharp).
 import crypto from "node:crypto"
-import fs from "node:fs/promises"
+import { readFile, unlink } from "node:fs/promises"
 import path from "node:path"
 import sharp from "sharp"
+import { prisma } from "@/lib/prisma"
 
 export const MAX_UPLOAD_BYTES = 2 * 1024 * 1024
 
@@ -73,8 +74,6 @@ export async function saveImageFile(file: File, opts: SaveImageOptions): Promise
   if (extKind !== kind) throw new Error("Ekstensi file tidak cocok dengan isi gambarnya.")
 
   const filename = `${crypto.randomUUID()}.${kind}`
-  const dir = path.join(/*turbopackIgnore: true*/ process.cwd(), opts.dir)
-  await fs.mkdir(dir, { recursive: true })
 
   // Resize produk agar simpan terlebih ringkas; QRIS & bukti bayar tetap asli.
   let output = buffer
@@ -90,7 +89,13 @@ export async function saveImageFile(file: File, opts: SaveImageOptions): Promise
       .toBuffer()
   }
 
-  await fs.writeFile(path.join(dir, filename), output, { flag: "wx" })
+  await prisma.uploadFile.create({
+    data: {
+      filename,
+      mimeType: kind === "jpg" ? "image/jpeg" : `image/${kind}`,
+      data: output,
+    },
+  })
   return `${opts.urlPrefix}${filename}`
 }
 
@@ -104,10 +109,33 @@ export function imageFilePath(filename: string, dir: string): string | null {
   return FILENAME_PATTERN.test(filename) ? path.join(dir, filename) : null
 }
 
+export async function readImageFile(filename: string, dir: string): Promise<{ data: Buffer; mimeType: string } | null> {
+  if (!FILENAME_PATTERN.test(filename)) return null
+  const row = await prisma.uploadFile.findUnique({
+    where: { filename },
+    select: { data: true, mimeType: true },
+  })
+  if (row) return { data: Buffer.from(row.data), mimeType: row.mimeType }
+
+  // Fallback kompatibilitas untuk instalasi lama yang masih menyimpan file di disk.
+  const filepath = imageFilePath(filename, dir)
+  if (!filepath) return null
+  try {
+    const data = await readFile(filepath)
+    const ext = path.extname(filename).slice(1).toLowerCase()
+    const mimeType = ext === "jpg" ? "image/jpeg" : `image/${ext}`
+    return { data, mimeType }
+  } catch {
+    return null
+  }
+}
+
 export async function deleteImageFile(url: string | null | undefined, urlPrefix: string, dir: string): Promise<void> {
   const filename = imageFilenameFromUrl(url, urlPrefix)
   if (!filename) return
-  await fs.rm(path.join(/*turbopackIgnore: true*/ dir, filename), { force: true })
+  await prisma.uploadFile.deleteMany({ where: { filename } })
+  const filepath = imageFilePath(filename, dir)
+  if (filepath) await unlink(filepath).catch(() => {})
 }
 
 export const QRIS_URL_PREFIX = "/api/uploads/qris/"

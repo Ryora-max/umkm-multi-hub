@@ -1,4 +1,4 @@
-# Dockerfile — UMKM Multi Hub by Ryora (Next.js 16.5 + Prisma SQLite)
+# Dockerfile — UMKM Multi Hub by Ryora (Next.js 16.5 + Prisma SQLite/PostgreSQL)
 FROM node:20-slim AS deps
 WORKDIR /app
 COPY package.json package-lock.json* ./
@@ -8,19 +8,22 @@ FROM deps AS build
 WORKDIR /app
 COPY . .
 ARG NEXT_PUBLIC_BASE_URL=http://localhost:3000
+ARG DATABASE_PROVIDER=postgresql
 ENV NEXT_PUBLIC_BASE_URL=${NEXT_PUBLIC_BASE_URL}
-ENV DATABASE_URL="file:/data/dev.db"
 ENV SESSION_SECRET="build-only"
-RUN npx prisma generate
-RUN npm run build
+RUN if [ "$DATABASE_PROVIDER" = "postgresql" ]; then \
+      cp prisma/schema.postgres.prisma prisma/schema.prisma; \
+      export DATABASE_URL="postgresql://build:build@localhost:5432/build"; \
+    else \
+      export DATABASE_URL="file:/data/dev.db"; \
+    fi; \
+    npx prisma generate && npm run build
 
 FROM node:20-slim AS run
 WORKDIR /app
 ARG NEXT_PUBLIC_BASE_URL=http://localhost:3000
 ENV NEXT_PUBLIC_BASE_URL=${NEXT_PUBLIC_BASE_URL}
 ENV NODE_ENV=production
-ENV DATABASE_URL="file:/data/dev.db"
-ENV SESSION_SECRET="ganti-via-env-di-produksi"
 ENV PORT=3000
 
 COPY --from=build /app/.next .next
@@ -30,8 +33,8 @@ COPY --from=build /app/prisma prisma
 COPY --from=build /app/docker-entrypoint.sh docker-entrypoint.sh
 RUN chmod +x docker-entrypoint.sh
 
-# Volume: /data  -> SQLite dev.db (persist data)
-# Volume: /app/uploads -> foto produk, QRIS, bukti bayar (persist file)
+# Volume: /data -> SQLite dev.db bila memakai DATABASE_PROVIDER=sqlite
+# Volume: /app/uploads -> fallback kompatibilitas file upload instalasi lama; upload baru disimpan di database
 VOLUME ["/data", "/app/uploads"]
 
 EXPOSE 3000
